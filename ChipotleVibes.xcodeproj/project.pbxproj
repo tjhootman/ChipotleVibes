@@ -6,7 +6,12 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		E1C39C722EBD792B00D4C0A7 /* .gitignore in Resources */ = {isa = PBXBuildFile; fileRef = E1C39C712EBD791F00D4C0A7 /* .gitignore */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXFileReference section */
+		E1C39C712EBD791F00D4C0A7 /* .gitignore */ = {isa = PBXFileReference; lastKnownFileType = text; path = .gitignore; sourceTree = "<group>"; };
 		E1D6C6452EBD726B003D6360 /* ChipotleVibes.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ChipotleVibes.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -32,6 +37,7 @@
 		E1D6C63C2EBD726B003D6360 = {
 			isa = PBXGroup;
 			children = (
+				E1C39C712EBD791F00D4C0A7 /* .gitignore */,
 				E1D6C6472EBD726B003D6360 /* ChipotleVibes */,
 				E1D6C6462EBD726B003D6360 /* Products */,
 			);
@@ -109,6 +115,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				E1C39C722EBD792B00D4C0A7 /* .gitignore in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

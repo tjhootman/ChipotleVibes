@@ -1,0 +1,20 @@
+# === macOS / Xcode ===
+
+# General
+.DS_Store
+*.swp
+*.lock
+
+# Build products
+build/
+DerivedData/
+
+# Xcode project user settings
+*.xcuserdatad
+*.xccheckout
+*.xcscmblueprint
+
+# Swift Package Manager
+.build/
+Packages/
+*.resolved
