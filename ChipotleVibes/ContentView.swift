@@ -23,12 +23,19 @@ struct ContentView: View {
     
     @State private var selectedBase: String = "Bowl"
     @State private var isBaseLocked: Bool = false
-    @State private var selectedRice = "..."
-    @State private var selectedBeans = "..."
-    @State private var selectedProtein = "..."
+    @State private var selectedRice: String = "White Rice"
+    @State private var isRiceLocked: Bool = false
+    @State private var selectedBeans: String = "Black Beans"
+    @State private var isBeansLocked: Bool = false
+    @State private var selectedProtein: String = "Chicken"
+    @State private var isProteinLocked: Bool = false
+    
     @State private var selectedToppings: [String] = []
     @State private var selectedExtras: [String] = []
     @State private var randomizeTrigger: Int = 0
+    
+    @State private var isWildMode: Bool = true
+    @State private var isGuacFree: Bool = false
 
     
     // MARK: - 3. BRAND COLORS
@@ -53,128 +60,177 @@ struct ContentView: View {
             Self.backgroundGradient
                 .ignoresSafeArea()
             
-            VStack(spacing: 20) {
-                
-                Text("🌯 Chipotle Randomizer")
-                    .font(.largeTitle.weight(.heavy))
-                    .foregroundStyle(Self.chipotleDarkRed)
-                    .multilineTextAlignment(.center)
-                
-                // --- Your Order "Glass" Card ---
-                VStack(alignment: .leading, spacing: 16) {
+            ScrollView {
+                VStack(spacing: 20) {
                     
-                    // --- Base Picker ---
-                    HStack {
-                        Label("Base", systemImage: "rectangle.stack.fill")
-                            .font(.headline)
+                    Text("🌯 Chipotle Randomizer")
+                        .font(.largeTitle.weight(.heavy))
+                        .foregroundStyle(Self.chipotleDarkRed)
+                        .multilineTextAlignment(.center)
+                    
+                    // --- Your Order "Glass" Card ---
+                    VStack(alignment: .leading, spacing: 16) {
                         
-                        Spacer()
-                        
-                        // This "capsule" groups the picker and toggle
-                        HStack(spacing: 0) {
-                            
-                            Menu {
-                                ForEach(bases, id: \.self) { base in
-                                    Button(base) {
-                                        selectedBase = base
+                        // --- Base Picker ---
+                        HStack {
+                            Label("Base", systemImage: "rectangle.stack.fill")
+                            Spacer()
+                            HStack(spacing: 0) {
+                                Menu {
+                                    ForEach(bases, id: \.self) { base in
+                                        Button(base) { selectedBase = base }
                                     }
+                                } label: {
+                                    HStack(spacing: 4) {
+                                        Text(selectedBase).lineLimit(1)
+                                        Spacer()
+                                        Image(systemName: "chevron.up.chevron.down").font(.caption.bold())
+                                    }
+                                    .padding(.horizontal, 10).frame(minHeight: 32).frame(width: 170)
                                 }
-                            } label: {
-                                // MODIFIED > This HStack is now different
-                                HStack(spacing: 4) {
-                                    Text(selectedBase)
-                                        .font(.headline)
-                                        .lineLimit(1)
-                                    Spacer() // MODIFIED > Pushes chevron to the right
-                                    Image(systemName: "chevron.up.chevron.down")
-                                        .font(.caption.bold())
-                                }
-                                .padding(.horizontal, 10)
-                                .frame(minHeight: 32)
-                                // MODIFIED > This is the fix:
-                                .frame(width: 170) // Sets a fixed width
+                                Rectangle().fill(Color.gray.opacity(0.3)).frame(width: 1, height: 20)
+                                Toggle("Lock", isOn: $isBaseLocked).labelsHidden().padding(.horizontal, 10)
                             }
-
-                            // Vertical divider line
-                            Rectangle()
-                                .fill(Color.gray.opacity(0.3))
-                                .frame(width: 1, height: 20)
-                            
-                            Toggle("Lock", isOn: $isBaseLocked)
-                                .labelsHidden()
-                                .padding(.horizontal, 10)
+                            .background(Color.gray.opacity(0.15)).clipShape(Capsule())
                         }
-                        .background(Color.gray.opacity(0.15))
-                        .clipShape(Capsule())
-                    }
-                    
-                    Divider()
-                    
-                    // --- Other Ingredients ---
-                    HStack {
-                        Label("Protein", systemImage: "flame.fill")
-                        Spacer()
-                        Text(selectedProtein).foregroundStyle(.primary)
-                    }
-                    .font(.headline)
-                    
-                    HStack {
-                        Label("Rice", systemImage: "circle.grid.2x1.fill")
-                        Spacer()
-                        Text(selectedRice).foregroundStyle(.primary)
-                    }
-                    .font(.subheadline)
-                    
-                    HStack {
-                        Label("Beans", systemImage: "oval.portrait.fill")
-                        Spacer()
-                        Text(selectedBeans).foregroundStyle(.primary)
-                    }
-                    .font(.subheadline)
-                    
-                    
-                    if !selectedToppings.isEmpty || !selectedExtras.isEmpty {
+                        .font(.headline)
+                        
                         Divider()
+                        
+                        // --- Protein Picker ---
+                        HStack {
+                            Label("Protein", systemImage: "flame.fill")
+                            Spacer()
+                            HStack(spacing: 0) {
+                                Menu {
+                                    ForEach(proteins, id: \.self) { protein in
+                                        Button(protein) { selectedProtein = protein }
+                                    }
+                                } label: {
+                                    HStack(spacing: 4) {
+                                        Text(selectedProtein).lineLimit(1)
+                                        Spacer()
+                                        Image(systemName: "chevron.up.chevron.down").font(.caption.bold())
+                                    }
+                                    .padding(.horizontal, 10).frame(minHeight: 32).frame(width: 140)
+                                }
+                                Rectangle().fill(Color.gray.opacity(0.3)).frame(width: 1, height: 20)
+                                Toggle("Lock", isOn: $isProteinLocked).labelsHidden().padding(.horizontal, 10)
+                            }
+                            .background(Color.gray.opacity(0.15)).clipShape(Capsule())
+                        }
+                        .font(.headline)
+                        
+                        // --- Rice Picker ---
+                        HStack {
+                            Label("Rice", systemImage: "circle.grid.2x1.fill")
+                            Spacer()
+                            HStack(spacing: 0) {
+                                Menu {
+                                    ForEach(rices, id: \.self) { rice in
+                                        Button(rice) { selectedRice = rice }
+                                    }
+                                } label: {
+                                    HStack(spacing: 4) {
+                                        Text(selectedRice).lineLimit(1)
+                                        Spacer()
+                                        Image(systemName: "chevron.up.chevron.down").font(.caption.bold())
+                                    }
+                                    .padding(.horizontal, 10).frame(minHeight: 32).frame(width: 140)
+                                }
+                                Rectangle().fill(Color.gray.opacity(0.3)).frame(width: 1, height: 20)
+                                Toggle("Lock", isOn: $isRiceLocked).labelsHidden().padding(.horizontal, 10)
+                            }
+                            .background(Color.gray.opacity(0.15)).clipShape(Capsule())
+                        }
+                        .font(.subheadline)
+                        
+                        // --- Beans Picker ---
+                        HStack {
+                            Label("Beans", systemImage: "oval.portrait.fill")
+                            Spacer()
+                            HStack(spacing: 0) {
+                                Menu {
+                                    ForEach(beans, id: \.self) { bean in
+                                        Button(bean) { selectedBeans = bean }
+                                    }
+                                } label: {
+                                    HStack(spacing: 4) {
+                                        Text(selectedBeans).lineLimit(1)
+                                        Spacer()
+                                        Image(systemName: "chevron.up.chevron.down").font(.caption.bold())
+                                    }
+                                    .padding(.horizontal, 10).frame(minHeight: 32).frame(width: 140)
+                                }
+                                Rectangle().fill(Color.gray.opacity(0.3)).frame(width: 1, height: 20)
+                                Toggle("Lock", isOn: $isBeansLocked).labelsHidden().padding(.horizontal, 10)
+                            }
+                            .background(Color.gray.opacity(0.15)).clipShape(Capsule())
+                        }
+                        .font(.subheadline)
+                        
+                        // --- Toppings & Extras ---
+                        if !selectedToppings.isEmpty || !selectedExtras.isEmpty {
+                            Divider()
+                        }
+                        
+                        ForEach(selectedToppings, id: \.self) { topping in
+                            Label(topping, systemImage: "checkmark.circle")
+                                .font(.subheadline)
+                                .foregroundStyle(.secondary)
+                        }
+                        
+                        ForEach(selectedExtras, id: \.self) { extra in
+                            if extra == "Guacamole" && isGuacFree {
+                                Label("Guacamole (Free)", systemImage: "gift.fill")
+                                    .fontWeight(.semibold)
+                                    .foregroundColor(.green)
+                            } else {
+                                Label(extra, systemImage: "star.fill")
+                                    .fontWeight(.semibold)
+                                    .foregroundColor(Self.guacGreen)
+                            }
+                        }
                     }
+                    .padding(20)
+                    .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 20))
+                    .foregroundStyle(Self.chipotleDarkRed)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 20)
+                            .stroke(Color.gray.opacity(0.3), lineWidth: 1)
+                    )
                     
-                    ForEach(selectedToppings, id: \.self) { topping in
-                        Label(topping, systemImage: "checkmark.circle")
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
+                    // --- Options Section ---
+                    VStack {
+                        Toggle(isOn: $isWildMode) {
+                            Label("Wild Mode Toppings", systemImage: "wand.and.stars")
+                                .font(.headline)
+                        }
                     }
-                    
-                    ForEach(selectedExtras, id: \.self) { extra in
-                        Label(extra, systemImage: "star.fill")
-                            .fontWeight(.semibold)
-                            .foregroundColor(Self.guacGreen)
+                    .padding(.horizontal, 6)
+
+                    Spacer()
+
+                    // --- The Button ---
+                    Button {
+                        randomizeOrder()
+                    } label: {
+                        Label("Randomize", systemImage: "dice.fill")
+                            .font(.headline.bold())
+                            .frame(maxWidth: .infinity)
                     }
+                    .buttonStyle(.borderedProminent)
+                    .controlSize(.large)
+                    .sensoryFeedback(.impact(weight: .heavy), trigger: randomizeTrigger)
+                    .buttonBorderShape(.capsule) // MODIFIED > THIS IS THE NEW LINE
+                    .padding(.top)
                 }
-                .padding(20)
-                .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 20))
-                .foregroundStyle(Self.chipotleDarkRed)
-                .overlay(
-                    RoundedRectangle(cornerRadius: 20)
-                        .stroke(Color.gray.opacity(0.3), lineWidth: 1)
-                )
-
-                Spacer()
-
-                // --- The Button ---
-                Button {
-                    randomizeOrder()
-                } label: {
-                    Label("Randomize", systemImage: "dice.fill")
-                        .font(.headline.bold())
-                        .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.borderedProminent)
-                .controlSize(.large)
-                .sensoryFeedback(.impact(weight: .heavy), trigger: randomizeTrigger)
+                .padding()
             }
-            .padding()
             .tint(Self.chipotleRed)
         }
         .onAppear(perform: randomizeOrder)
+        .background(DeviceShakeView(onShake: randomizeOrder))
     }
 
     
@@ -182,29 +238,47 @@ struct ContentView: View {
     
     func randomizeOrder() {
         
-        if !isBaseLocked {
-            selectedBase = bases.randomElement()!
-        }
+        // --- 1. RANDOMIZE MAIN INGREDIENTS ---
+        if !isBaseLocked { selectedBase = bases.randomElement()! }
+        if !isProteinLocked { selectedProtein = proteins.randomElement()! }
+        if !isRiceLocked { selectedRice = rices.randomElement()! }
+        if !isBeansLocked { selectedBeans = beans.randomElement()! }
         
-        selectedRice = rices.randomElement()!
-        selectedBeans = beans.randomElement()!
-        selectedProtein = proteins.randomElement()!
-        
-        selectedToppings = []
-        selectedExtras = []
-        
-        for topping in allToppings {
-            if Bool.random() {
-                selectedToppings.append(topping)
+        // --- 2. APPLY "SENSIBLE ORDER" RULE ---
+        if (selectedBase == "Bowl" || selectedBase == "Burrito") &&
+            selectedRice == "No Rice" && selectedBeans == "No Beans" {
+            if !isRiceLocked {
+                selectedRice = rices.filter { $0 != "No Rice" }.randomElement()!
+            } else if !isBeansLocked {
+                selectedBeans = beans.filter { $0 != "No Beans" }.randomElement()!
             }
         }
         
+        // --- 3. APPLY "TOPPING TAMER" RULE ---
+        selectedToppings = []
+        if isWildMode {
+            for topping in allToppings {
+                if Bool.random() { selectedToppings.append(topping) }
+            }
+        } else {
+            selectedToppings = Array(allToppings.shuffled().prefix(3))
+        }
+        
+        // --- 4. APPLY "GUACAMOLE" RULE ---
+        selectedExtras = []
+        isGuacFree = false
+        if selectedProtein == "Veggie (Guac)" {
+            selectedExtras.append("Guacamole")
+            isGuacFree = true
+        }
         for extra in allExtras {
+            if extra == "Guacamole" && isGuacFree { continue }
             if Int.random(in: 1...3) == 1 {
                 selectedExtras.append(extra)
             }
         }
         
+        // --- 5. TRIGGER HAPTIC ---
         randomizeTrigger += 1
     }
 }
@@ -213,4 +287,30 @@ struct ContentView: View {
 // This just lets you see the preview in Xcode
 #Preview {
     ContentView()
+}
+
+
+// MARK: - Shake Detection
+class ShakeDetectingView: UIView {
+    var onShake: () -> Void = {}
+    override var canBecomeFirstResponder: Bool { true }
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+        becomeFirstResponder()
+    }
+    override func motionEnded(_ motion: UIEvent.EventSubtype, with event: UIEvent?) {
+        if motion == .motionShake { onShake() }
+        super.motionEnded(motion, with: event)
+    }
+}
+struct DeviceShakeView: UIViewRepresentable {
+    var onShake: () -> Void
+    func makeUIView(context: Context) -> ShakeDetectingView {
+        let view = ShakeDetectingView()
+        view.onShake = onShake
+        return view
+    }
+    func updateUIView(_ uiView: ShakeDetectingView, context: Context) {
+        uiView.onShake = onShake
+    }
 }
