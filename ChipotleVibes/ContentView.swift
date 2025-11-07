@@ -79,7 +79,7 @@ struct ContentView: View {
                     
                     Text("🌯 Chipotle Randomizer")
                         .font(.largeTitle.weight(.heavy))
-                        .foregroundStyle(Self.adaptiveBrandRed) // Uses adaptive color
+                        .foregroundStyle(Self.adaptiveBrandRed)
                         .multilineTextAlignment(.center)
                     
                     // --- Your Order "Glass" Card ---
@@ -88,13 +88,8 @@ struct ContentView: View {
                         // --- Base Picker ---
                         HStack {
                             Label("Base", systemImage: "rectangle.stack.fill")
-                                // MODIFIED > This line is the fix
-                                .frame(minWidth: 65, alignment: .leading)
-                            
                             Spacer()
-                            
                             HStack(spacing: 0) {
-                                // ... (rest of the capsule code is unchanged) ...
                                 Menu {
                                     ForEach(bases, id: \.self) { base in
                                         Button(base) { selectedBase = base }
@@ -105,7 +100,8 @@ struct ContentView: View {
                                         Spacer()
                                         Image(systemName: "chevron.up.chevron.down").font(.caption.bold())
                                     }
-                                    .padding(.horizontal, 10).frame(minHeight: 32).frame(width: 170)
+                                    // MODIFIED > Width changed from 170 to 140
+                                    .padding(.horizontal, 10).frame(minHeight: 32).frame(width: 140)
                                 }
                                 Rectangle().fill(Color.gray.opacity(0.3)).frame(width: 1, height: 20)
                                 Toggle("Lock", isOn: $isBaseLocked).labelsHidden().padding(.horizontal, 10)
@@ -113,6 +109,8 @@ struct ContentView: View {
                             .background(Color.gray.opacity(0.15)).clipShape(Capsule())
                         }
                         .font(.headline)
+                        
+                        Divider()
                         
                         // --- Protein Picker ---
                         HStack {
@@ -211,7 +209,7 @@ struct ContentView: View {
                     }
                     .padding(20)
                     .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 20))
-                    .foregroundStyle(Self.adaptiveBrandRed) // Uses adaptive color
+                    .foregroundStyle(Self.adaptiveBrandRed)
                     .overlay(
                         RoundedRectangle(cornerRadius: 20)
                             .stroke(Color.gray.opacity(0.3), lineWidth: 1)
