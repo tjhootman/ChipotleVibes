@@ -21,110 +21,178 @@ struct ContentView: View {
     
     // MARK: - 2. STATE (The Current Order)
     
-    // MODIFIED > We give 'selectedBase' a default value to populate the picker
     @State private var selectedBase: String = "Bowl"
-    @State private var isBaseLocked: Bool = false // NEW > State for the lock
-    
+    @State private var isBaseLocked: Bool = false
     @State private var selectedRice = "..."
     @State private var selectedBeans = "..."
     @State private var selectedProtein = "..."
-    
     @State private var selectedToppings: [String] = []
     @State private var selectedExtras: [String] = []
+    @State private var randomizeTrigger: Int = 0
 
     
-    // MARK: - 3. VIEW (What the user sees)
+    // MARK: - 3. BRAND COLORS
+    
+    static let chipotleRed = Color(red: 204/255, green: 0/255, blue: 0/255)
+    static let chipotleDarkRed = Color(red: 72/255, green: 0/255, blue: 0/255)
+    static let chipotleLightRed = Color(red: 255/255, green: 240/255, blue: 240/255)
+    static let guacGreen = Color(red: 0/255, green: 110/255, blue: 0/255)
+    
+    static let backgroundGradient = RadialGradient(
+        gradient: Gradient(colors: [chipotleLightRed, Color(.systemGray6).opacity(0.1)]),
+        center: .top,
+        startRadius: 5,
+        endRadius: 600
+    )
+
+    
+    // MARK: - 4. VIEW (What the user sees)
     
     var body: some View {
-        VStack(spacing: 24) {
+        ZStack {
+            Self.backgroundGradient
+                .ignoresSafeArea()
             
-            Text("🌯")
-                .font(.system(size: 80))
-            
-            Text("Chipotle Randomizer")
-                .font(.largeTitle.bold())
-                .multilineTextAlignment(.center)
+            VStack(spacing: 20) {
+                
+                Text("🌯 Chipotle Randomizer")
+                    .font(.largeTitle.weight(.heavy))
+                    .foregroundStyle(Self.chipotleDarkRed)
+                    .multilineTextAlignment(.center)
+                
+                // --- Your Order "Glass" Card ---
+                VStack(alignment: .leading, spacing: 16) {
+                    
+                    // --- Base Picker ---
+                    HStack {
+                        Label("Base", systemImage: "rectangle.stack.fill")
+                            .font(.headline)
+                        
+                        Spacer()
+                        
+                        // This "capsule" groups the picker and toggle
+                        HStack(spacing: 0) {
+                            
+                            Menu {
+                                ForEach(bases, id: \.self) { base in
+                                    Button(base) {
+                                        selectedBase = base
+                                    }
+                                }
+                            } label: {
+                                // MODIFIED > This HStack is now different
+                                HStack(spacing: 4) {
+                                    Text(selectedBase)
+                                        .font(.headline)
+                                        .lineLimit(1)
+                                    Spacer() // MODIFIED > Pushes chevron to the right
+                                    Image(systemName: "chevron.up.chevron.down")
+                                        .font(.caption.bold())
+                                }
+                                .padding(.horizontal, 10)
+                                .frame(minHeight: 32)
+                                // MODIFIED > This is the fix:
+                                .frame(width: 170) // Sets a fixed width
+                            }
 
-            // --- Your Order ---
-            VStack(alignment: .leading, spacing: 12) {
-                
-                // MODIFIED > This is now an HStack with a Picker and a Toggle
-                HStack {
-                    Picker("Base", selection: $selectedBase) {
-                        ForEach(bases, id: \.self) { base in
-                            Text(base).tag(base)
+                            // Vertical divider line
+                            Rectangle()
+                                .fill(Color.gray.opacity(0.3))
+                                .frame(width: 1, height: 20)
+                            
+                            Toggle("Lock", isOn: $isBaseLocked)
+                                .labelsHidden()
+                                .padding(.horizontal, 10)
                         }
+                        .background(Color.gray.opacity(0.15))
+                        .clipShape(Capsule())
                     }
-                    .pickerStyle(.menu) // This makes it a clean dropdown
-                    .font(.title2.bold()) // Style the picker's displayed text
                     
-                    Spacer()
+                    Divider()
                     
-                    Toggle("Lock", isOn: $isBaseLocked)
-                        .labelsHidden() // Hides the "Lock" text
-                        .tint(.red) // Makes the toggle red
+                    // --- Other Ingredients ---
+                    HStack {
+                        Label("Protein", systemImage: "flame.fill")
+                        Spacer()
+                        Text(selectedProtein).foregroundStyle(.primary)
+                    }
+                    .font(.headline)
+                    
+                    HStack {
+                        Label("Rice", systemImage: "circle.grid.2x1.fill")
+                        Spacer()
+                        Text(selectedRice).foregroundStyle(.primary)
+                    }
+                    .font(.subheadline)
+                    
+                    HStack {
+                        Label("Beans", systemImage: "oval.portrait.fill")
+                        Spacer()
+                        Text(selectedBeans).foregroundStyle(.primary)
+                    }
+                    .font(.subheadline)
+                    
+                    
+                    if !selectedToppings.isEmpty || !selectedExtras.isEmpty {
+                        Divider()
+                    }
+                    
+                    ForEach(selectedToppings, id: \.self) { topping in
+                        Label(topping, systemImage: "checkmark.circle")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                    }
+                    
+                    ForEach(selectedExtras, id: \.self) { extra in
+                        Label(extra, systemImage: "star.fill")
+                            .fontWeight(.semibold)
+                            .foregroundColor(Self.guacGreen)
+                    }
                 }
-                
-                // --- These are back to the original simple Text ---
-                Text(selectedProtein).font(.headline)
-                Text(selectedRice)
-                Text(selectedBeans)
-                
-                // We'll loop over the toppings and extras
-                ForEach(selectedToppings, id: \.self) { topping in
-                    Text(topping)
+                .padding(20)
+                .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 20))
+                .foregroundStyle(Self.chipotleDarkRed)
+                .overlay(
+                    RoundedRectangle(cornerRadius: 20)
+                        .stroke(Color.gray.opacity(0.3), lineWidth: 1)
+                )
+
+                Spacer()
+
+                // --- The Button ---
+                Button {
+                    randomizeOrder()
+                } label: {
+                    Label("Randomize", systemImage: "dice.fill")
+                        .font(.headline.bold())
+                        .frame(maxWidth: .infinity)
                 }
-                
-                ForEach(selectedExtras, id: \.self) { extra in
-                    Text(extra)
-                        .fontWeight(.semibold)
-                        .foregroundColor(.green)
-                }
+                .buttonStyle(.borderedProminent)
+                .controlSize(.large)
+                .sensoryFeedback(.impact(weight: .heavy), trigger: randomizeTrigger)
             }
             .padding()
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Color.gray.opacity(0.1))
-            .cornerRadius(12)
-
-            Spacer()
-
-            // --- The Button ---
-            Button(action: randomizeOrder) {
-                Text("Randomize My Order!")
-                    .font(.headline)
-                    .frame(maxWidth: .infinity)
-                    .padding()
-                    .background(Color.red)
-                    .foregroundColor(.white)
-                    .cornerRadius(10)
-            }
+            .tint(Self.chipotleRed)
         }
-        .padding()
-        // MODIFIED > We randomize *once* on load
-        // Because 'isBaseLocked' is false, it will randomize the base too
         .onAppear(perform: randomizeOrder)
     }
 
     
-    // MARK: - 4. LOGIC (The Randomizer Function)
+    // MARK: - 5. LOGIC (The Randomizer Function)
     
     func randomizeOrder() {
         
-        // MODIFIED > Only randomize the base if it's NOT locked
         if !isBaseLocked {
             selectedBase = bases.randomElement()!
         }
         
-        // --- These are all randomized every time ---
         selectedRice = rices.randomElement()!
         selectedBeans = beans.randomElement()!
         selectedProtein = proteins.randomElement()!
         
-        // --- 2. Clear out old toppings/extras ---
         selectedToppings = []
         selectedExtras = []
         
-        // --- 3. Randomly decide on "yes/no" items ---
         for topping in allToppings {
             if Bool.random() {
                 selectedToppings.append(topping)
@@ -136,6 +204,8 @@ struct ContentView: View {
                 selectedExtras.append(extra)
             }
         }
+        
+        randomizeTrigger += 1
     }
 }
 
