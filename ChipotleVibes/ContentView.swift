@@ -169,16 +169,6 @@ struct ContentView: View {
                         }
                         .font(.subheadline)
                         
-                        Divider()
-                        
-                        // --- "Wild Mode" Toggle ---
-                        Toggle(isOn: $isWildMode) {
-                            Label("Wild Mode Toppings", systemImage: "wand.and.stars")
-                                .font(.headline)
-                        }
-                        .tint(Self.chipotleRed)
-                        
-                        
                         // --- Toppings & Extras ---
                         if !selectedToppings.isEmpty || !selectedExtras.isEmpty {
                             Divider()
@@ -194,11 +184,11 @@ struct ContentView: View {
                             if extra == "Guacamole" && isGuacFree {
                                 Label("Guacamole (Free)", systemImage: "gift.fill")
                                     .fontWeight(.semibold)
-                                    .foregroundColor(.green) // System green for "free"
+                                    .foregroundColor(.green)
                             } else {
                                 Label(extra, systemImage: "star.fill")
                                     .fontWeight(.semibold)
-                                    .foregroundColor(Self.guacGreen) // Paid guac
+                                    .foregroundColor(Self.guacGreen)
                             }
                         }
                     }
@@ -209,6 +199,15 @@ struct ContentView: View {
                         RoundedRectangle(cornerRadius: 20)
                             .stroke(Color.gray.opacity(0.3), lineWidth: 1)
                     )
+                    
+                    // --- Options Section ---
+                    VStack {
+                        Toggle(isOn: $isWildMode) {
+                            Label("Wild Mode Toppings", systemImage: "wand.and.stars")
+                                .font(.headline)
+                        }
+                    }
+                    .padding(.horizontal, 6)
 
                     Spacer()
 
@@ -223,6 +222,7 @@ struct ContentView: View {
                     .buttonStyle(.borderedProminent)
                     .controlSize(.large)
                     .sensoryFeedback(.impact(weight: .heavy), trigger: randomizeTrigger)
+                    .buttonBorderShape(.capsule) // MODIFIED > THIS IS THE NEW LINE
                     .padding(.top)
                 }
                 .padding()
@@ -230,7 +230,6 @@ struct ContentView: View {
             .tint(Self.chipotleRed)
         }
         .onAppear(perform: randomizeOrder)
-        // NEW > This adds the shake gesture
         .background(DeviceShakeView(onShake: randomizeOrder))
     }
 
@@ -240,62 +239,40 @@ struct ContentView: View {
     func randomizeOrder() {
         
         // --- 1. RANDOMIZE MAIN INGREDIENTS ---
-        
-        if !isBaseLocked {
-            selectedBase = bases.randomElement()!
-        }
-        if !isProteinLocked {
-            selectedProtein = proteins.randomElement()!
-        }
-        if !isRiceLocked {
-            selectedRice = rices.randomElement()!
-        }
-        if !isBeansLocked {
-            selectedBeans = beans.randomElement()!
-        }
+        if !isBaseLocked { selectedBase = bases.randomElement()! }
+        if !isProteinLocked { selectedProtein = proteins.randomElement()! }
+        if !isRiceLocked { selectedRice = rices.randomElement()! }
+        if !isBeansLocked { selectedBeans = beans.randomElement()! }
         
         // --- 2. APPLY "SENSIBLE ORDER" RULE ---
-        
         if (selectedBase == "Bowl" || selectedBase == "Burrito") &&
             selectedRice == "No Rice" && selectedBeans == "No Beans" {
-            
             if !isRiceLocked {
                 selectedRice = rices.filter { $0 != "No Rice" }.randomElement()!
-            }
-            else if !isBeansLocked {
+            } else if !isBeansLocked {
                 selectedBeans = beans.filter { $0 != "No Beans" }.randomElement()!
             }
         }
         
         // --- 3. APPLY "TOPPING TAMER" RULE ---
-        
         selectedToppings = []
-        
         if isWildMode {
             for topping in allToppings {
-                if Bool.random() {
-                    selectedToppings.append(topping)
-                }
+                if Bool.random() { selectedToppings.append(topping) }
             }
         } else {
             selectedToppings = Array(allToppings.shuffled().prefix(3))
         }
         
         // --- 4. APPLY "GUACAMOLE" RULE ---
-        
         selectedExtras = []
         isGuacFree = false
-        
         if selectedProtein == "Veggie (Guac)" {
             selectedExtras.append("Guacamole")
             isGuacFree = true
         }
-        
         for extra in allExtras {
-            if extra == "Guacamole" && isGuacFree {
-                continue
-            }
-            
+            if extra == "Guacamole" && isGuacFree { continue }
             if Int.random(in: 1...3) == 1 {
                 selectedExtras.append(extra)
             }
@@ -314,38 +291,25 @@ struct ContentView: View {
 
 
 // MARK: - Shake Detection
-//
-// Add this code at the VERY BOTTOM of the file.
-//
 class ShakeDetectingView: UIView {
     var onShake: () -> Void = {}
-
-    override var canBecomeFirstResponder: Bool {
-        true
-    }
-
+    override var canBecomeFirstResponder: Bool { true }
     override func didMoveToWindow() {
         super.didMoveToWindow()
         becomeFirstResponder()
     }
-
     override func motionEnded(_ motion: UIEvent.EventSubtype, with event: UIEvent?) {
-        if motion == .motionShake {
-            onShake()
-        }
+        if motion == .motionShake { onShake() }
         super.motionEnded(motion, with: event)
     }
 }
-
 struct DeviceShakeView: UIViewRepresentable {
     var onShake: () -> Void
-
     func makeUIView(context: Context) -> ShakeDetectingView {
         let view = ShakeDetectingView()
         view.onShake = onShake
         return view
     }
-
     func updateUIView(_ uiView: ShakeDetectingView, context: Context) {
         uiView.onShake = onShake
     }
