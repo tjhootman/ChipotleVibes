@@ -100,11 +100,19 @@ struct ContentView: View {
                                         Spacer()
                                         Image(systemName: "chevron.up.chevron.down").font(.caption.bold())
                                     }
-                                    // MODIFIED > Width changed from 170 to 140
                                     .padding(.horizontal, 10).frame(minHeight: 32).frame(width: 140)
                                 }
                                 Rectangle().fill(Color.gray.opacity(0.3)).frame(width: 1, height: 20)
-                                Toggle("Lock", isOn: $isBaseLocked).labelsHidden().padding(.horizontal, 10)
+                                
+                                // MODIFIED > Replaced Toggle with Button
+                                Button {
+                                    isBaseLocked.toggle()
+                                } label: {
+                                    Image(systemName: isBaseLocked ? "lock.fill" : "lock.open")
+                                        .font(.subheadline) // Smaller icon
+                                }
+                                .frame(width: 44, height: 44) // Make it easy to tap
+                                .foregroundStyle(isBaseLocked ? Self.chipotleRed : .secondary)
                             }
                             .background(Color.gray.opacity(0.15)).clipShape(Capsule())
                         }
@@ -130,7 +138,16 @@ struct ContentView: View {
                                     .padding(.horizontal, 10).frame(minHeight: 32).frame(width: 140)
                                 }
                                 Rectangle().fill(Color.gray.opacity(0.3)).frame(width: 1, height: 20)
-                                Toggle("Lock", isOn: $isProteinLocked).labelsHidden().padding(.horizontal, 10)
+                                
+                                // MODIFIED > Replaced Toggle with Button
+                                Button {
+                                    isProteinLocked.toggle()
+                                } label: {
+                                    Image(systemName: isProteinLocked ? "lock.fill" : "lock.open")
+                                        .font(.subheadline)
+                                }
+                                .frame(width: 44, height: 44)
+                                .foregroundStyle(isProteinLocked ? Self.chipotleRed : .secondary)
                             }
                             .background(Color.gray.opacity(0.15)).clipShape(Capsule())
                         }
@@ -154,7 +171,16 @@ struct ContentView: View {
                                     .padding(.horizontal, 10).frame(minHeight: 32).frame(width: 140)
                                 }
                                 Rectangle().fill(Color.gray.opacity(0.3)).frame(width: 1, height: 20)
-                                Toggle("Lock", isOn: $isRiceLocked).labelsHidden().padding(.horizontal, 10)
+                                
+                                // MODIFIED > Replaced Toggle with Button
+                                Button {
+                                    isRiceLocked.toggle()
+                                } label: {
+                                    Image(systemName: isRiceLocked ? "lock.fill" : "lock.open")
+                                        .font(.subheadline)
+                                }
+                                .frame(width: 44, height: 44)
+                                .foregroundStyle(isRiceLocked ? Self.chipotleRed : .secondary)
                             }
                             .background(Color.gray.opacity(0.15)).clipShape(Capsule())
                         }
@@ -178,7 +204,16 @@ struct ContentView: View {
                                     .padding(.horizontal, 10).frame(minHeight: 32).frame(width: 140)
                                 }
                                 Rectangle().fill(Color.gray.opacity(0.3)).frame(width: 1, height: 20)
-                                Toggle("Lock", isOn: $isBeansLocked).labelsHidden().padding(.horizontal, 10)
+                                
+                                // MODIFIED > Replaced Toggle with Button
+                                Button {
+                                    isBeansLocked.toggle()
+                                } label: {
+                                    Image(systemName: isBeansLocked ? "lock.fill" : "lock.open")
+                                        .font(.subheadline)
+                                }
+                                .frame(width: 44, height: 44)
+                                .foregroundStyle(isBeansLocked ? Self.chipotleRed : .secondary)
                             }
                             .background(Color.gray.opacity(0.15)).clipShape(Capsule())
                         }
