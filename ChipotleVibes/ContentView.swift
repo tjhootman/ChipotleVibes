@@ -23,9 +23,15 @@ struct ContentView: View {
     
     @State private var selectedBase: String = "Bowl"
     @State private var isBaseLocked: Bool = false
-    @State private var selectedRice = "..."
-    @State private var selectedBeans = "..."
-    @State private var selectedProtein = "..."
+    
+    // MODIFIED > Added defaults and new lock states
+    @State private var selectedRice: String = "White Rice"
+    @State private var isRiceLocked: Bool = false
+    @State private var selectedBeans: String = "Black Beans"
+    @State private var isBeansLocked: Bool = false
+    @State private var selectedProtein: String = "Chicken"
+    @State private var isProteinLocked: Bool = false
+    
     @State private var selectedToppings: [String] = []
     @State private var selectedExtras: [String] = []
     @State private var randomizeTrigger: Int = 0
@@ -66,73 +72,118 @@ struct ContentView: View {
                     // --- Base Picker ---
                     HStack {
                         Label("Base", systemImage: "rectangle.stack.fill")
-                            .font(.headline)
-                        
                         Spacer()
-                        
-                        // This "capsule" groups the picker and toggle
                         HStack(spacing: 0) {
-                            
                             Menu {
                                 ForEach(bases, id: \.self) { base in
-                                    Button(base) {
-                                        selectedBase = base
-                                    }
+                                    Button(base) { selectedBase = base }
                                 }
                             } label: {
-                                // MODIFIED > This HStack is now different
                                 HStack(spacing: 4) {
-                                    Text(selectedBase)
-                                        .font(.headline)
-                                        .lineLimit(1)
-                                    Spacer() // MODIFIED > Pushes chevron to the right
+                                    Text(selectedBase).lineLimit(1)
+                                    Spacer()
                                     Image(systemName: "chevron.up.chevron.down")
                                         .font(.caption.bold())
                                 }
                                 .padding(.horizontal, 10)
                                 .frame(minHeight: 32)
-                                // MODIFIED > This is the fix:
-                                .frame(width: 170) // Sets a fixed width
+                                .frame(width: 170) // Widest width for "Tacos (Crispy)"
                             }
-
-                            // Vertical divider line
-                            Rectangle()
-                                .fill(Color.gray.opacity(0.3))
-                                .frame(width: 1, height: 20)
-                            
-                            Toggle("Lock", isOn: $isBaseLocked)
-                                .labelsHidden()
-                                .padding(.horizontal, 10)
+                            Rectangle().fill(Color.gray.opacity(0.3)).frame(width: 1, height: 20)
+                            Toggle("Lock", isOn: $isBaseLocked).labelsHidden().padding(.horizontal, 10)
                         }
                         .background(Color.gray.opacity(0.15))
                         .clipShape(Capsule())
                     }
+                    .font(.headline)
                     
                     Divider()
                     
-                    // --- Other Ingredients ---
+                    // --- Protein Picker (NEW) ---
                     HStack {
                         Label("Protein", systemImage: "flame.fill")
                         Spacer()
-                        Text(selectedProtein).foregroundStyle(.primary)
+                        HStack(spacing: 0) {
+                            Menu {
+                                ForEach(proteins, id: \.self) { protein in
+                                    Button(protein) { selectedProtein = protein }
+                                }
+                            } label: {
+                                HStack(spacing: 4) {
+                                    Text(selectedProtein).lineLimit(1)
+                                    Spacer()
+                                    Image(systemName: "chevron.up.chevron.down")
+                                        .font(.caption.bold())
+                                }
+                                .padding(.horizontal, 10)
+                                .frame(minHeight: 32)
+                                .frame(width: 140) // Standard width for others
+                            }
+                            Rectangle().fill(Color.gray.opacity(0.3)).frame(width: 1, height: 20)
+                            Toggle("Lock", isOn: $isProteinLocked).labelsHidden().padding(.horizontal, 10)
+                        }
+                        .background(Color.gray.opacity(0.15))
+                        .clipShape(Capsule())
                     }
-                    .font(.headline)
+                    .font(.headline) // Matches "Base" font
                     
+                    // --- Rice Picker (NEW) ---
                     HStack {
                         Label("Rice", systemImage: "circle.grid.2x1.fill")
                         Spacer()
-                        Text(selectedRice).foregroundStyle(.primary)
+                        HStack(spacing: 0) {
+                            Menu {
+                                ForEach(rices, id: \.self) { rice in
+                                    Button(rice) { selectedRice = rice }
+                                }
+                            } label: {
+                                HStack(spacing: 4) {
+                                    Text(selectedRice).lineLimit(1)
+                                    Spacer()
+                                    Image(systemName: "chevron.up.chevron.down")
+                                        .font(.caption.bold())
+                                }
+                                .padding(.horizontal, 10)
+                                .frame(minHeight: 32)
+                                .frame(width: 140) // Standard width
+                            }
+                            Rectangle().fill(Color.gray.opacity(0.3)).frame(width: 1, height: 20)
+                            Toggle("Lock", isOn: $isRiceLocked).labelsHidden().padding(.horizontal, 10)
+                        }
+                        .background(Color.gray.opacity(0.15))
+                        .clipShape(Capsule())
                     }
-                    .font(.subheadline)
+                    .font(.subheadline) // Back to subheadline for hierarchy
                     
+                    // --- Beans Picker (NEW) ---
                     HStack {
                         Label("Beans", systemImage: "oval.portrait.fill")
                         Spacer()
-                        Text(selectedBeans).foregroundStyle(.primary)
+                        HStack(spacing: 0) {
+                            Menu {
+                                ForEach(beans, id: \.self) { bean in
+                                    Button(bean) { selectedBeans = bean }
+                                }
+                            } label: {
+                                HStack(spacing: 4) {
+                                    Text(selectedBeans).lineLimit(1)
+                                    Spacer()
+                                    Image(systemName: "chevron.up.chevron.down")
+                                        .font(.caption.bold())
+                                }
+                                .padding(.horizontal, 10)
+                                .frame(minHeight: 32)
+                                .frame(width: 140) // Standard width
+                            }
+                            Rectangle().fill(Color.gray.opacity(0.3)).frame(width: 1, height: 20)
+                            Toggle("Lock", isOn: $isBeansLocked).labelsHidden().padding(.horizontal, 10)
+                        }
+                        .background(Color.gray.opacity(0.15))
+                        .clipShape(Capsule())
                     }
-                    .font(.subheadline)
+                    .font(.subheadline) // Back to subheadline
                     
-                    
+                    // --- Toppings & Extras ---
                     if !selectedToppings.isEmpty || !selectedExtras.isEmpty {
                         Divider()
                     }
@@ -182,14 +233,24 @@ struct ContentView: View {
     
     func randomizeOrder() {
         
+        // MODIFIED > All four main items now respect their locks
         if !isBaseLocked {
             selectedBase = bases.randomElement()!
         }
         
-        selectedRice = rices.randomElement()!
-        selectedBeans = beans.randomElement()!
-        selectedProtein = proteins.randomElement()!
+        if !isProteinLocked {
+            selectedProtein = proteins.randomElement()!
+        }
         
+        if !isRiceLocked {
+            selectedRice = rices.randomElement()!
+        }
+        
+        if !isBeansLocked {
+            selectedBeans = beans.randomElement()!
+        }
+        
+        // --- Toppings and Extras are always randomized ---
         selectedToppings = []
         selectedExtras = []
         
