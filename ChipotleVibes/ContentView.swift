@@ -51,21 +51,35 @@ struct ContentView: View {
         startRadius: 5,
         endRadius: 600
     )
+    
+    // This color adapts to light/dark mode
+    static let adaptiveBrandRed = Color(uiColor: .init { traitCollection in
+        // If in dark mode, use the bright red
+        if traitCollection.userInterfaceStyle == .dark {
+            return UIColor(chipotleRed)
+        }
+        // Otherwise, use the dark red
+        else {
+            return UIColor(chipotleDarkRed)
+        }
+    })
 
     
     // MARK: - 4. VIEW (What the user sees)
     
     var body: some View {
         ZStack {
+            // --- LAYER 1: Background ---
             Self.backgroundGradient
                 .ignoresSafeArea()
-            
+
+            // --- LAYER 2: Scrollable Content ---
             ScrollView {
                 VStack(spacing: 20) {
                     
                     Text("🌯 Chipotle Randomizer")
                         .font(.largeTitle.weight(.heavy))
-                        .foregroundStyle(Self.chipotleDarkRed)
+                        .foregroundStyle(Self.adaptiveBrandRed) // Uses adaptive color
                         .multilineTextAlignment(.center)
                     
                     // --- Your Order "Glass" Card ---
@@ -74,8 +88,13 @@ struct ContentView: View {
                         // --- Base Picker ---
                         HStack {
                             Label("Base", systemImage: "rectangle.stack.fill")
+                                // MODIFIED > This line is the fix
+                                .frame(minWidth: 65, alignment: .leading)
+                            
                             Spacer()
+                            
                             HStack(spacing: 0) {
+                                // ... (rest of the capsule code is unchanged) ...
                                 Menu {
                                     ForEach(bases, id: \.self) { base in
                                         Button(base) { selectedBase = base }
@@ -94,8 +113,6 @@ struct ContentView: View {
                             .background(Color.gray.opacity(0.15)).clipShape(Capsule())
                         }
                         .font(.headline)
-                        
-                        Divider()
                         
                         // --- Protein Picker ---
                         HStack {
@@ -194,7 +211,7 @@ struct ContentView: View {
                     }
                     .padding(20)
                     .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 20))
-                    .foregroundStyle(Self.chipotleDarkRed)
+                    .foregroundStyle(Self.adaptiveBrandRed) // Uses adaptive color
                     .overlay(
                         RoundedRectangle(cornerRadius: 20)
                             .stroke(Color.gray.opacity(0.3), lineWidth: 1)
@@ -209,9 +226,18 @@ struct ContentView: View {
                     }
                     .padding(.horizontal, 6)
 
-                    Spacer()
-
-                    // --- The Button ---
+                }
+                .padding()
+                // Padding at the bottom of the scroll content
+                .padding(.bottom, 100)
+            }
+            
+            // --- LAYER 3: The Sticky Button Bar ---
+            VStack(spacing: 0) {
+                Spacer() // Pushes the bar to the bottom
+                
+                // This is the container for the button
+                VStack {
                     Button {
                         randomizeOrder()
                     } label: {
@@ -222,13 +248,18 @@ struct ContentView: View {
                     .buttonStyle(.borderedProminent)
                     .controlSize(.large)
                     .sensoryFeedback(.impact(weight: .heavy), trigger: randomizeTrigger)
-                    .buttonBorderShape(.capsule) // MODIFIED > THIS IS THE NEW LINE
-                    .padding(.top)
+                    .buttonBorderShape(.capsule)
+                    .padding(.horizontal)
+                    .padding(.top, 10)
+                    .padding(.bottom, 34) // Extra padding for home bar
                 }
-                .padding()
+                // This bar has a glass background
+                .background(.regularMaterial)
             }
-            .tint(Self.chipotleRed)
+            // Let the bar go all the way to the bottom edge
+            .ignoresSafeArea(.all, edges: .bottom)
         }
+        .tint(Self.chipotleRed)
         .onAppear(perform: randomizeOrder)
         .background(DeviceShakeView(onShake: randomizeOrder))
     }
